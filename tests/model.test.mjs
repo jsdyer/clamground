@@ -32,3 +32,17 @@ test("paired intervals preserve unmatched years, confidential endpoints and zero
   assert.equal(comparePeriod(records,"A","price",2000,2002).reported,1);
   assert.equal(comparePeriod(records,"A","kg",2000,2003).percent,null);
 });
+
+test("simplified boundaries can overlap without a definitive habitat class",()=>{
+ const square=(name,left)=>({
+  geometry:{type:"Polygon",coordinates:[[[left,0],[left+2,0],[left+2,2],[left,2],[left,0]]]},
+  properties:{class:name}
+ });
+ const a=square("Not Suitable",0), b=square("Suitable and Validated",1.9);
+ for(const layers of [[a,b],[b,a]]){
+  assert.equal(habitatAt(layers,1.95,1),"Overlapping classes");
+  assert.equal(habitatAt(layers,1,1),"Not Suitable");
+  assert.equal(habitatAt(layers,3,1),"Suitable and Validated");
+ }
+ assert.equal(habitatAt([a,square("Not Suitable",1.9)],1.95,1),"Not Suitable");
+});

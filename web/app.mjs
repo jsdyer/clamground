@@ -17,6 +17,7 @@ const explanations = {
   "Suitable and Validated":"Suitable habitat within a sector where DFO found historical evidence of harvesting.",
   "Suitable":"DFO modelled suitable seabed and depth here.",
   "Not Suitable":"DFO classed this seabed as unsuitable.",
+  "Overlapping classes":"The simplified map cannot resolve this point. Try a spot farther from the boundary.",
 };
 async function read(file) {
   const response = await fetch("./data/"+file);

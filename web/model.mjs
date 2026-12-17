@@ -30,13 +30,18 @@ function insideRing(x, y, ring) {
 }
 
 export function habitatAt(features, lng, lat) {
+  // DFO simplifies classes independently. Adjacent polygons can overlap,
+  // so the order in which they were drawn cannot decide the result.
+  let found = null;
   for (const feature of features) {
     const {type, coordinates} = feature.geometry;
     const polygons = type === "Polygon" ? [coordinates] : coordinates;
     const matches = polygons.some(([outer,...holes]) => insideRing(lng,lat,outer) && !holes.some(hole => insideRing(lng,lat,hole)));
-    if (matches) return feature.properties.class;
+    if (!matches) continue;
+    if (found !== null && found !== feature.properties.class) return "Overlapping classes";
+    found = feature.properties.class;
   }
-  return null;
+  return found;
 }
 
 export function exportRows(rows) {
