@@ -2,13 +2,15 @@ import {comparePeriod,exportRows,habitatAt,history,measure,statusOf,statusLabel}
 const el = id => document.getElementById(id);
 const number = new Intl.NumberFormat("en-CA");
 const priceFormat = new Intl.NumberFormat("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
+// Keep the place label separate from the sample point in the DFO layer.
+// Never hard-code the habitat class. Recompute it from the loaded snapshot.
 const coasts = {
-  digby:[[44.52,-65.78],10,"Digby"],
-  halifax:[[44.64,-63.55],10,"Halifax"],
-  fundy:[[45.29,-64.22],9,"Minas Basin"],
-  south:[[44.35,-64.30],9,"Lunenburg"],
-  nb:[[45.09,-66.94],9,"Passamaquoddy Bay"],
-  breton:[[46.15,-59.98],8,"Sydney"]
+  digby:{label:[44.52,-65.78],zoom:10,name:"Digby",example:[44.558,-65.901]},
+  halifax:{label:[44.64,-63.55],zoom:10,name:"Halifax",example:[44.617,-63.446]},
+  fundy:{label:[45.29,-64.22],zoom:9,name:"Minas Basin",example:[45.325,-64.059]},
+  south:{label:[44.35,-64.30],zoom:9,name:"Lunenburg",example:[44.261,-64.358]},
+  nb:{label:[45.09,-66.94],zoom:9,name:"Passamaquoddy Bay",example:[45.136,-67.021]},
+  breton:{label:[46.15,-59.98],zoom:8,name:"Sydney",example:[46.28,-59.698]}
 };
 const colours = {"Suitable and Validated":"#167a6c","Suitable":"#e6b151","Not Suitable":"#a4b4aa"};
 const explanations = {
@@ -24,8 +26,7 @@ async function read(file) {
 function makeMap(shapes,land) {
   const map = L.map("map",{preferCanvas:true,scrollWheelZoom:false,minZoom:6,maxZoom:11,maxBounds:[[40,-73],[51,-51]],maxBoundsViscosity:.8});
   const extent=[[43.2,-67.4],[46.9,-59.1]];
-  const halifaxExample = L.latLng(44.617, -63.446);
-  map.setView(halifaxExample, 10);
+  map.setView(coasts.halifax.example, coasts.halifax.zoom);
   L.geoJSON(land,{interactive:false,style:{stroke:true,color:"#91a497",weight:1,fillColor:"#f1ecdc",fillOpacity:1}}).addTo(map);
   for(const feature of shapes.features) {
     L.geoJSON(feature,{interactive:false,style:{stroke:false,fillColor:colours[feature.properties.class],fillOpacity:.93}}).addTo(map);
@@ -34,7 +35,7 @@ function makeMap(shapes,land) {
   const labels = L.layerGroup().addTo(map);
   function addLabels(){
     labels.clearLayers();
-    for (const [, [pos,,name]] of Object.entries(coasts)) {
+    for (const {label:pos,name} of Object.values(coasts)) {
       if(map.getZoom()<7 && (name==="Lunenburg"||name==="Digby")) continue;
       L.circleMarker(pos,{radius:2.5,weight:1,color:"#132f29",fillOpacity:1,interactive:false}).bindTooltip(name,{permanent:true,direction:"right",className:"place",offset:[4,0]}).addTo(labels);
     }
@@ -47,15 +48,20 @@ function makeMap(shapes,land) {
     if(pin) pin.remove();
     pin=L.circleMarker(pos,{radius:6,color:"#211f16",weight:2,fillColor:"#fff",fillOpacity:.2,interactive:false}).addTo(map);
   }
-  inspect(halifaxExample, "Halifax coast example · ");
-  map.on("click",event=>inspect(event.latlng));
-  el("coast").onchange=()=>{
+  function showCoast() {
     const coast=coasts[el("coast").value];
-    if(pin){pin.remove();pin=null;}
-    if(el("coast").value==="halifax"){map.setView(halifaxExample,10);inspect(halifaxExample,"Halifax coast example · ");}
-    else if(coast){map.setView(coast[0],coast[1]);el("inspect").textContent="Viewing "+coast[2]+". Select a point in the water to read the model.";}
-    else{map.fitBounds(extent);el("inspect").textContent="Select a point to inspect its habitat class.";}
-  };
+    if(coast) {
+      map.setView(coast.example,coast.zoom,{animate:false});
+      inspect(L.latLng(coast.example),coast.name+" coast example · ");
+    } else {
+      if(pin){pin.remove();pin=null;}
+      map.fitBounds(extent,{animate:false});
+      el("inspect").textContent="Select a point to inspect its habitat class.";
+    }
+  }
+  showCoast();
+  map.on("click",event=>inspect(event.latlng));
+  el("coast").onchange=showCoast;
 }
 
 function formatted(row,metric) {

@@ -16,6 +16,34 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_coasts(page):
+    menu = page.locator("#coast")
+    result = page.locator("#inspect")
+    # Check the actual class at each marked point, including an unsuitable site.
+    for coast, place, expected in [
+        ("fundy", "Minas Basin", "Suitable"),
+        ("south", "Lunenburg", "Suitable and Validated"),
+        ("nb", "Passamaquoddy Bay", "Suitable"),
+        ("breton", "Sydney", "Suitable and Validated"),
+        ("halifax", "Halifax", "Suitable and Validated"),
+        ("digby", "Digby", "Not Suitable"),
+    ]:
+        menu.select_option(coast)
+        assert place + " coast example" in result.inner_text()
+        assert f" · {expected}." in result.inner_text(), result.inner_text()
+    # A second click near Digby town must replace the example, even off-layer.
+    chart = page.locator("#map")
+    chart.evaluate("el => el.scrollIntoView({block: 'center'})")
+    box = chart.bounding_box()
+    page.mouse.click(box["x"] + box["width"] / 2 + 88, box["y"] + box["height"] / 2 + 40)
+    text = result.inner_text()
+    assert "example" not in text and "Outside the modelled polygons" in text, text
+    chart.click()
+    assert "example" not in result.inner_text() and " · Not Suitable." in result.inner_text()
+    menu.select_option("all")
+    assert "Select a point" in result.inner_text() and "°" not in result.inner_text()
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -41,11 +69,7 @@ def main():
                 assert page.locator("#coast").input_value() == "halifax"
                 assert "Halifax coast example" in page.locator("#inspect").inner_text()
                 assert "Suitable and Validated" in page.locator("#inspect").inner_text()
-                page.locator("#coast").select_option("digby")
-                assert "Digby" in page.locator("#inspect").inner_text()
-                page.locator("#map").click(position={"x":110,"y":130})
-                page.wait_for_function("document.querySelector('#inspect').textContent.includes('°')")
-                assert "°" in page.locator("#inspect").inner_text()
+                check_coasts(page)
                 page.locator("#county").select_option("Digby County")
                 assert "11,373" in page.locator("#districts").inner_text()
                 with page.expect_download():
@@ -71,6 +95,7 @@ def main():
                 assert "468" in page.locator("#districts").inner_text()
                 page.screenshot(path=str(screenshots / "desktop.png"),full_page=True)
                 page.set_viewport_size({"width":375,"height":812})
+                check_coasts(page)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"))
                 assert not errors, errors
