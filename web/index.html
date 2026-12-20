@@ -1,38 +1,92 @@
 <!doctype html>
 <html lang="en-CA" data-tool="{{TOOL_ID}}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maritime Clam Habitat and Landings · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./style.css"><script defer src="./vendor/leaflet.js"></script><script type="module" src="./app.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maritime Clam Habitat and Landings · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./style.css"><script defer src="./vendor/leaflet.js"></script><script type="module" src="./app.mjs?v=coast"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <meta name="application-name" content="{{TITLE}}">
 <link rel="canonical" href="https://coolcode.ca/clamground/">
 </head>
-<body><header><div class="wrap top"><a href="https://coolcode.ca/">CoolCode.ca</a><nav aria-label="Explore"><a href="#habitat">Habitat map</a><a href="#landings">Landings</a><a href="#archive">1931 returns</a></nav></div><div class="wrap mast"><p>Fisheries &amp; Oceans Canada data</p><h1>Clam Grounds</h1><p class="lead">See where Fisheries and Oceans Canada models suitable soft-shell clam habitat, or explore commercial landings by province and year.</p></div></header>
+<body>
+<header class="folio">
+  <div class="wrap mast">
+    <div class="title">
+      <p class="plate-title">Maritime field notes</p>
+      <h1>Clam Grounds</h1>
+    </div>
+    <div class="shell" aria-hidden="true"></div>
+    <p class="lead">Explore Fisheries and Oceans Canada’s habitat model for soft-shell clams. Compare commercial clam landings by province and year.</p>
+  </div>
+  <div class="index">
+    <div class="wrap top">
+      <a href="https://coolcode.ca/">CoolCode.ca</a>
+      <nav aria-label="Explore">
+        <a href="#habitat">Habitat map</a>
+        <a href="#landings">Landings</a>
+        <a href="#archive">1931 returns</a>
+      </nav>
+    </div>
+  </div>
+</header>
 <main class="wrap">
-<p id="status" role="status">Loading the DFO snapshot…</p><section id="habitat"><div class="heading"><div><h2>Soft-shell clam habitat</h2><p>Choose a coast for one example, or select any spot on the map. The result applies only to the marked point.</p></div><label>Coast<select id="coast"><option value="all">Maritimes overview</option><option value="digby">Digby &amp; Annapolis Basin</option><option value="halifax" selected>Halifax coast</option><option value="fundy">Minas Basin</option><option value="south">South Shore</option><option value="nb">Southwestern New Brunswick</option><option value="breton">Eastern Cape Breton</option></select></label></div>
-<p id="inspect" class="inspection" role="status">Loading the Halifax coast example…</p>
-<div id="map" aria-label="Interactive map showing DFO soft-shell clam habitat"></div>
+<section id="habitat">
+  <div class="heading">
+    <h2>Soft-shell clam habitat</h2>
+  </div>
+  <div class="station">
+    <div class="picker">
+      <p>Choose a coast or tap the map. Each result applies only to the marked point.</p>
+      <label>Coast<select id="coast" disabled><option value="all">Maritimes overview</option><option value="digby">Digby &amp; Annapolis Basin</option><option value="halifax" selected>Halifax coast</option><option value="fundy">Minas Basin</option><option value="south">South Shore</option><option value="nb">Southwestern New Brunswick</option><option value="breton">Eastern Cape Breton</option></select></label>
+      <div class="actions">
+        <button id="recenter" type="button" disabled>Return to example</button>
+        <button id="overview" type="button" disabled>Overview</button>
+      </div>
+    </div>
+    <div class="reading">
+      <strong>Map reading</strong>
+      <p id="inspect" class="inspection" role="status">Loading the Halifax coast example…</p>
+
+      <p class="note">Check <a href="https://www.dfo-mpo.gc.ca/shellfish-mollusques/cssp-map-eng.htm">official closures</a>, regulations and local advisories before harvesting.</p>
+    </div>
+    <div class="map-sheet"><div id="map" aria-label="Interactive map showing DFO soft-shell clam habitat"></div>
 <div class="legend"><span><i class="verified"></i>Suitable and validated</span><span><i class="suitable"></i>Suitable</span><span><i class="unsuitable"></i>Not suitable</span><span><i class="nomodel"></i>Outside mapped classes</span></div>
 
-<details><summary>How to read the map</summary><p>DFO used seabed type and water depth to model soft-shell clam habitat. Historical harvest activity established presence somewhere in a coastal sector. The regional polygons are simplified for display and cannot identify a particular clam bed. Land outlines are approximate. For harvesting decisions, check current official closures, regulations and local advisories.</p><a href="https://www.dfo-mpo.gc.ca/shellfish-mollusques/cssp-map-eng.htm">Official shellfish closure map ↗</a></details></section>
+</div>
+  </div>
+  <details><summary>How to read the map</summary><p>DFO used seabed type and water depth to model soft-shell clam habitat. Historical harvest activity established presence somewhere in a coastal sector. The regional polygons are simplified for display and cannot identify a particular clam bed. Land outlines are approximate. For harvesting decisions, check current official closures, regulations and local advisories.</p><a href="https://www.dfo-mpo.gc.ca/shellfish-mollusques/cssp-map-eng.htm">Official shellfish closure map ↗</a></details>
+  <p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small></p>
+</section>
 <section id="landings"><div class="heading"><div><h2>Commercial landings</h2><p>DFO counts commercially landed clams by the province where they came ashore. Weight is the live-weight equivalent of all species in its <strong>Clams</strong> category.</p></div></div>
+<p id="status" role="status">Loading the DFO snapshot…</p>
 <p><a href="./landings/">Browse annual clam landings by province or region</a></p>
-<div class="controls"><label>Province or total<select id="region"></select></label><label>Measure<select id="metric"><option value="kg">Landed weight</option><option value="cad">Landed value</option><option value="price">Value per kilogram</option></select></label><label>Year<select id="year"></select></label></div>
+<div class="controls areas"><label>Province or total<select id="region"></select></label><button id="swap" type="button" aria-label="Swap the two areas" disabled><span aria-hidden="true">⇄</span> Swap</button>
+<label>Compare with<select id="peer"></select></label>
+<label>Measure<select id="metric"><option value="kg">Landed weight</option><option value="cad">Landed value</option><option value="price">Value per kilogram</option></select></label></div>
+<div class="pair" aria-live="polite" aria-atomic="true">
 <div class="stat"><span id="stat-label"></span><strong id="stat-value"></strong><span id="other-measure"></span></div>
+<div class="stat secondary"><span id="peer-label"></span><strong id="peer-value"></strong><span id="peer-extra"></span><a id="peer-note" href="#confidentiality" hidden>Why withheld?</a></div>
+</div>
+<div class="year-nav">
+  <button type="button" id="earlier" disabled>← Previous</button>
+  <label>Year<select id="year"></select></label>
+  <button type="button" id="later" disabled>Next →</button>
+</div>
 <p id="withheld-note" class="note" hidden>DFO has suppressed a figure used here to protect confidentiality. The amount is unknown. <a href="#confidentiality">Read the source definition ↓</a></p>
-<div id="chart" role="group" aria-label="Annual landings. Select a year to inspect its value."></div><div class="axis"><span id="first"></span><span>Annual records</span><span id="last"></span></div>
+<h3 id="chart-heading"></h3>
+<div id="chart" aria-describedby="chart-heading" role="group" aria-label="Annual landings. Select a year to inspect its value."></div><div class="axis"><span id="first"></span><span>Annual records</span><span id="last"></span></div>
 <div class="legend" aria-label="Chart key"><span><i class="reported-key"></i>Reported weight or value</span><span><i class="withheld-key"></i>Withheld (x)</span><span><i class="empty-key"></i>No published figure</span></div>
-<p class="note">Select any year to read its figure or the reason it is unavailable. The dollar figure is landed value in that year’s Canadian dollars. CAD/kg divides that value by the published weight. Canada and Atlantic are separate published totals.</p>
-<div id="confidentiality"><h3>What does “withheld by DFO” mean?</h3><p>Fisheries and Oceans Canada uses <strong>x</strong> when it suppresses a quantity or dollar value to meet confidentiality requirements. For Nova Scotia in 2007, the published clam weight and value both carry that flag. The figures are unknown, so the chart leaves a gap and the price per kilogram cannot be calculated. A published zero means the source actually reports zero.</p><p>The dictionary gives the reason for suppression across the dataset. It gives no vessel count, company name or more specific reason for an individual cell. <a href="https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/6e16f703-9c57-46c9-9194-6573398c17e6/attachments/Data%20Dictionary.csv">Read DFO’s data dictionary (CSV) ↗</a></p></div>
-<details><summary>Why are the Nova Scotia bars so low in the late 2000s?</summary><p>DFO published 1,885,289 kg in 2006, withheld the 2007 amount, and published 589,039 kg in 2008. Its offshore clam management plan documents vessel losses that reduced harvesting capacity in 2007–08, and identifies Grand Bank, Newfoundland and Labrador, as a port for the offshore fleet. DFO’s fishing-ground table records 19,336 tonnes of offshore clam landings from Banquereau in 2008. A catch from that bank could be unloaded outside Nova Scotia. The combined annual figures give no species, port or fleet split to explain the whole dip or the 2015 increase.</p><a href="https://publications.gc.ca/collections/collection_2021/mpo-dfo/Fs104-40-2014-eng.pdf">Read DFO’s offshore clam plan, sections 1.4–1.5</a> · <a href="https://publications.gc.ca/collections/collection_2013/mpo-dfo/Fs70-5-2011-052-eng.pdf">Compare fishing grounds in DFO’s Table 1</a></details>
+<p class="note">Select a bar or use the arrow keys on the chart to change the year for both areas. The dollar figure is landed value in that year’s Canadian dollars. CAD/kg divides that value by the published weight. Canada and Atlantic are separate published totals.</p>
 <div class="comparison">
 <h3>Compare landing histories</h3>
-<p>Compare the selected measure from a baseline year through the year selected above. A change requires a published number at both ends.</p>
-<div class="controls"><label>Compare with<select id="peer"></select></label><label>Baseline year<select id="baseline"></select></label></div>
+<p>Choose a baseline for both areas. The year above sets the end of the comparison. A change requires a published number at both ends.</p>
+<div class="controls"><label>Baseline year<select id="baseline"></select></label></div>
 <p id="comparison-period" aria-live="polite"></p>
-<div class="scroll"><table><thead><tr><th>Area</th><th id="base-heading">Baseline</th><th id="end-heading">End</th><th>Change</th><th>Years reported</th></tr></thead><tbody id="comparison-results"></tbody></table></div>
-<details><summary>Compare year by year</summary><div class="scroll"><table><thead><tr><th>Year</th><th id="area-one"></th><th id="area-two"></th></tr></thead><tbody id="paired-years"></tbody></table></div></details>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Area</th><th id="base-heading">Baseline</th><th id="end-heading">End</th><th>Change</th><th>Years reported</th></tr></thead><tbody id="comparison-results"></tbody></table></div>
+<details><summary>Compare year by year</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Year</th><th id="area-one"></th><th id="area-two"></th></tr></thead><tbody id="paired-years"></tbody></table></div></details>
 <button id="paired-download" type="button">Download both histories for this period (.csv)</button>
 </div>
-<div class="tablehead"><button id="csv" type="button">Download selected history (.csv)</button></div><details><summary>View annual figures</summary><div class="scroll"><table><thead><tr><th>Year</th><th>Weight (kg)</th><th>Value (CAD)</th><th>CAD/kg</th></tr></thead><tbody id="history"></tbody></table></div></details></section>
+<div class="tablehead"><button id="csv" type="button">Download selected history (.csv)</button></div><details><summary>View annual figures</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Year</th><th>Weight (kg)</th><th>Value (CAD)</th><th>CAD/kg</th></tr></thead><tbody id="history"></tbody></table></div></details>
+<div id="confidentiality"><h3>What does “withheld by DFO” mean?</h3><p>Fisheries and Oceans Canada uses <strong>x</strong> when it suppresses a quantity or dollar value to meet confidentiality requirements. For Nova Scotia in 2007, the published clam weight and value both carry that flag. The figures are unknown, so the chart leaves a gap and the price per kilogram cannot be calculated. A published zero means the source actually reports zero.</p><p>The dictionary gives the reason for suppression across the dataset. It gives no vessel count, company name or more specific reason for an individual cell. <a href="https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/6e16f703-9c57-46c9-9194-6573398c17e6/attachments/Data%20Dictionary.csv">Read DFO’s data dictionary (CSV) ↗</a></p></div>
+<details><summary>Why are the Nova Scotia bars so low in the late 2000s?</summary><p>DFO published 1,885,289 kg in 2006, withheld the 2007 amount, and published 589,039 kg in 2008. Its offshore clam management plan documents vessel losses that reduced harvesting capacity in 2007–08, and identifies Grand Bank, Newfoundland and Labrador, as a port for the offshore fleet. DFO’s fishing-ground table records 19,336 tonnes of offshore clam landings from Banquereau in 2008. A catch from that bank could be unloaded outside Nova Scotia. The combined annual figures give no species, port or fleet split to explain the whole dip or the 2015 increase.</p><a href="https://publications.gc.ca/collections/collection_2021/mpo-dfo/Fs104-40-2014-eng.pdf">Read DFO’s offshore clam plan, sections 1.4–1.5</a> · <a href="https://publications.gc.ca/collections/collection_2013/mpo-dfo/Fs70-5-2011-052-eng.pdf">Compare fishing grounds in DFO’s Table 1</a></details>
+</section>
 <section id="archive"><div class="heading"><div><h2>The 1931 district returns</h2><p>Follow the original “Clams and Quahaugs” figures across the ten Nova Scotia counties on printed page 84.</p></div><label>Fishing county<select id="county"></select></label></div>
-<div class="scroll"><table><thead><tr><th>Source row</th><th>1931 fishing district</th><th>Landed (barrels)</th><th>Marketed fresh (barrels)</th><th>Canned (cases)</th></tr></thead><tbody id="districts"></tbody></table></div><p class="note">Dashes preserve the printed entries. Each county total comes from the original return. Barrels, cases and modern kilograms measure different things.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Source row</th><th>1931 fishing district</th><th>Landed (barrels)</th><th>Marketed fresh (barrels)</th><th>Canned (cases)</th></tr></thead><tbody id="districts"></tbody></table></div><p class="note">Dashes preserve the printed entries. Each county total comes from the original return. Barrels, cases and modern kilograms measure different things.</p>
 <a href="https://publications.gc.ca/collections/collection_2018/statcan/24-201/CS24-201-1931-eng.pdf#page=87">Read the full 1931 report ↗</a> · <a href="./data/fisheries-1931-p84.webp">View the scan of page 84</a> · <a href="./data/districts-1931.json" download>Download transcribed data</a></section>
 <footer><h2>Sources</h2><a href="https://egisp.dfo-mpo.gc.ca/arcgis/rest/services/open_data_donnees_ouvertes/soft_shelled_clam_habitat_suitability/MapServer">DFO habitat model</a> · <a href="https://www.dfo-mpo.gc.ca/stats/commercial/sea-maritimes-eng.htm">DFO seafisheries landings</a> · <a href="{{SOURCE_URL}}#readme">Tool guide &amp; source</a><p id="retrieved"></p> <a href="https://coolcode.ca/report/?tool=clamground" referrerpolicy="no-referrer">Report an issue</a></footer></main></body></html>

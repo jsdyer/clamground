@@ -8,6 +8,10 @@ Compare Nova Scotia and New Brunswick over the same years to see where DFO publi
 
 [Browse annual clam landings by province or region](https://coolcode.ca/clamground/landings/). Each data build publishes the observation history, original source links and a project sitemap from the checked-in edition.
 
+On the map, **Overview** clears the current point. **Return to example** takes you back to the last coast example, even after panning or inspecting another point.
+
+In **Commercial landings**, choose two areas to read their figures for the same year. **Swap** changes which series appears on the chart and in the single-area download. Use Previous and Next to step through the years, or focus the selected bar and use the left and right arrow keys. Home and End jump to the first and last years. The comparison below uses the selected year as its endpoint. Moving earlier than the baseline moves the baseline back as well.
+
 ## Reading the habitat model
 
 The DFO Maritimes region classified soft substrates and depths from 0 to 70 metres. A suitable polygon in a validated coastal sector means historical harvesting or enforcement records established clam presence somewhere in that sector. Unclassified space is left blank. The map uses a regional display copy generalized at 0.003 degrees; its edges are approximate. Where more than one class covers the same point, the readout marks the overlap and leaves the result unresolved. The official [shellfish closures map](https://www.dfo-mpo.gc.ca/shellfish-mollusques/cssp-map-eng.htm) provides harvesting closure information. Check applicable rules and advisories before harvesting.

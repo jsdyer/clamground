@@ -49,9 +49,12 @@ function makeMap(shapes,land) {
     if(pin) pin.remove();
     pin=L.circleMarker(pos,{radius:6,color:"#211f16",weight:2,fillColor:"#fff",fillOpacity:.2,interactive:false}).addTo(map);
   }
+  let lastCoast = "halifax";
   function showCoast() {
     const coast=coasts[el("coast").value];
     if(coast) {
+      lastCoast = el("coast").value;
+      el("recenter").title = "Return to the " + coast.name + " example";
       map.setView(coast.example,coast.zoom,{animate:false});
       inspect(L.latLng(coast.example),coast.name+" coast example · ");
     } else {
@@ -63,6 +66,15 @@ function makeMap(shapes,land) {
   showCoast();
   map.on("click",event=>inspect(event.latlng));
   el("coast").onchange=showCoast;
+  el("coast").disabled = el("overview").disabled = el("recenter").disabled = false;
+  el("overview").onclick = () => {
+    el("coast").value="all";
+    showCoast();
+  };
+  el("recenter").onclick = () => {
+    el("coast").value=lastCoast;
+    showCoast();
+  };
 }
 
 function formatted(row,metric) {
@@ -97,9 +109,25 @@ function makeHistory(data) {
   const requested = new URLSearchParams(location.search).get("region");
   el("region").value = data.rows.some(row => row.region === requested) ? requested : "Nova Scotia";
   let rows, paired;
+  function showReading(row, metric, primary) {
+    const label = el(primary ? "stat-label" : "peer-label");
+    const reading = el(primary ? "stat-value" : "peer-value");
+    const extra = el(primary ? "other-measure" : "peer-extra");
+    const state = statusOf(row, metric);
+    label.textContent = row.region + " · " + row.year + " · " + el("metric").selectedOptions[0].text;
+    reading.textContent = formatted(row, metric);
+    reading.classList.toggle("no-value", state !== "reported");
+    el(primary ? "withheld-note" : "peer-note").hidden = state !== "withheld";
+    const fields = {kg:"Weight", cad:"Value", price:"Value per kg"};
+    extra.textContent = Object.keys(fields)
+      .filter(m => m !== metric && (state === "reported" || statusOf(row, m) !== state))
+      .map(m => statusOf(row, m) === "reported" ? formatted(row, m) : fields[m] + " · " + formatted(row, m))
+      .join(" · ");
+  }
   function compare() {
     const start = Number(el("baseline").value), end = Number(el("year").value), metric = el("metric").value;
     paired = [el("region").value, el("peer").value].map(region => comparePeriod(data.rows, region, metric, start, end));
+    showReading(paired[1].rows.at(-1), metric, false);
     el("comparison-period").textContent = el("metric").selectedOptions[0].text + " · " + start + "–" + end;
     el("base-heading").textContent = start;
     el("end-heading").textContent = end;
@@ -118,19 +146,25 @@ function makeHistory(data) {
   function render() {
     const metric=el("metric").value;
     const chosen=rows.find(r=>String(r.year)===el("year").value);
-    el("stat-label").textContent=chosen.region+" · "+chosen.year+" · "+el("metric").selectedOptions[0].textContent;
-    el("stat-value").textContent=formatted(chosen,metric);
-    el("withheld-note").hidden = statusOf(chosen, metric) !== "withheld";
-    const extra=["kg","cad","price"].filter(m=>m!==metric);
-    el("other-measure").textContent=extra.map(m=>formatted(chosen,m)).join(" · ");
+    showReading(chosen, metric, true);
+    el("earlier").disabled = chosen === rows[0];
+    el("later").disabled = chosen === rows.at(-1);
+    el("chart-heading").textContent = chosen.region + " · " + el("metric").selectedOptions[0].text;
     const max=Math.max(1,...rows.map(row=>measure(row,metric)??0));
-    el("chart").replaceChildren(...rows.map(row=>{
+    el("chart").replaceChildren(...rows.map((row,index)=>{
       const val=measure(row,metric), state=statusOf(row,metric), btn=document.createElement("button");
       btn.type="button"; btn.className="yearbar "+state+(val===0?" zero":"");
       btn.setAttribute("aria-label",row.year+" · "+formatted(row,metric));btn.title=btn.getAttribute("aria-label");
       btn.setAttribute("aria-pressed",String(row.year===chosen.year));
       const bar=document.createElement("span");bar.style.setProperty("--height",(val??0)/max*100+"%");btn.append(bar);
-      btn.onclick=()=>{el("year").value=row.year;render();el("chart").querySelector('[aria-pressed="true"]').focus({preventScroll:true});};
+      btn.tabIndex = row.year === chosen.year ? 0 : -1;
+      btn.onclick = () => selectYear(index, true);
+      btn.onkeydown = event => {
+        const target = {ArrowLeft:index-1, ArrowRight:index+1, Home:0, End:rows.length-1}[event.key];
+        if (!Number.isInteger(target) || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        selectYear(target, true);
+      };
       return btn;
     }));
     const baseline = Math.min(Number(el("baseline").value) || firstYear, chosen.year);
@@ -140,9 +174,17 @@ function makeHistory(data) {
     compare();
     el("first").textContent=rows[0].year;el("last").textContent=rows.at(-1).year;
   }
-  function regionChanged() {
+  function selectYear(index, focusChart = false) {
+    if (!rows[index]) return;
+    el("year").selectedIndex = index;
+    render();
+    if (focusChart) el("chart").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  }
+  el("earlier").onclick = () => selectYear(el("year").selectedIndex - 1);
+  el("later").onclick = () => selectYear(el("year").selectedIndex + 1);
+  function regionChanged(preferredPeer) {
     rows=history(data.rows,el("region").value);
-    const priorPeer = el("peer").value || "New Brunswick";
+    const priorPeer = preferredPeer || el("peer").value || "New Brunswick";
     const peers = [...el("region").options].map(option => option.value).filter(value => value !== el("region").value);
     el("peer").replaceChildren(...peers.map(value => new Option(value, value)));
     el("peer").value = peers.includes(priorPeer) ? priorPeer : peers.includes("Nova Scotia") ? "Nova Scotia" : peers[0];
@@ -159,7 +201,15 @@ function makeHistory(data) {
     }));
     render();
   }
-  el("region").onchange=regionChanged;el("year").onchange=render;el("metric").onchange=render;
+  el("swap").disabled = false;
+  el("swap").onclick = () => {
+    const previous = el("region").value;
+    el("region").value = el("peer").value;
+    regionChanged(previous);
+  };
+  el("region").onchange = () => regionChanged();
+  el("year").onchange = render;
+  el("metric").onchange = render;
   el("peer").onchange = compare;
   el("baseline").onchange = compare;
   el("paired-download").onclick = () => downloadHistory(paired.flatMap(series => series.rows),
@@ -193,4 +243,7 @@ const result=await Promise.allSettled([
     el("status").textContent="Data retrieved "+data.retrieved+" · "+data.rows.length+" landings records · "+data.firstYear+"–"+data.lastYear;
   })
 ]);
+if(result[1].status==="rejected") {
+  el("inspect").textContent="The habitat map could not load. Reload the page or follow the DFO habitat model link under Sources.";
+}
 if(result.some(x=>x.status==="rejected")) el("status").textContent+=" · A section could not load. Reload or use the source links.";

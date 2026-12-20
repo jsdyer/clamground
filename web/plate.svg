@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 218">
+  <defs>
+    <linearGradient id="porcelain" x2=".16" y2="1">
+      <stop stop-color="#ffe8c1"/>
+      <stop offset=".27" stop-color="#fff4dc"/>
+      <stop offset=".7" stop-color="#f1c3a4"/>
+      <stop offset="1" stop-color="#d1907e"/>
+    </linearGradient>
+    <path id="outline" d="M133 45C148 21 160 24 187 38C218 51 251 52 297 72C321 82 367 101 363 127C355 163 291 188 247 193C188 201 123 184 70 158C38 142 21 107 47 82C68 60 111 54 133 45Z"/>
+    <clipPath id="shell"><use href="#outline"/></clipPath>
+    <pattern id="scratch" width="6" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <path d="M.4 7L1 1M4 2V6" stroke="#633f47" stroke-width=".64"/>
+    </pattern>
+    <pattern id="shade" width="5" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="1.4" r=".8" fill="#693c51"/>
+      <circle cx="4" cy="3.5" r=".46" fill="#422e43"/>
+    </pattern>
+    <path id="r" d="M38 77 C10 135 106 181 201 192 C278 201 359 163 366 129"/>
+    <g id="ring" fill="none">
+      <use href="#r" stroke="#775054" stroke-width="1.9"/>
+      <use href="#r" y="-3" stroke="#fff9dd" stroke-width="2.4"/>
+      <use href="#r" y="-6" stroke="#a96a57" stroke-width=".8"/>
+    </g>
+    <g id="ridges">
+      <use href="#ring"/>
+      <use href="#ring" transform="translate(8 1) scale(.948 .933)"/>
+      <use href="#ring" transform="translate(17 3) scale(.89 .844)"/>
+      <use href="#ring" transform="translate(25 5) scale(.84 .78)"/>
+      <use href="#ring" transform="translate(34 7) scale(.78 .704)"/>
+    </g>
+  </defs>
+  <g stroke="#9ad7dc" fill="none" opacity=".46" stroke-width=".8">
+    <path stroke-dasharray="3 5" d="M11 40H461M13 173H459M55 10V211M409 10V211M215 10V210"/>
+    <path d="M20 107H445M390 163V184M403 163V184M416 163V184M429 163V184M442 163V184M390 171H442"/>
+    <circle cx="188" cy="107" r="98"/>
+    <circle cx="188" cy="107" r="94"/>
+  </g>
+  <g transform="translate(1 -4) rotate(-12 197 104)">
+    <use href="#outline" x="-6" y="7" fill="#061c38"/>
+    <use href="#outline" fill="url(#porcelain)" stroke="#ffe8c1" stroke-width="3"/>
+    <g clip-path="url(#shell)">
+      <path d="M152 32Q225 79 363 139L380 95L163 14" fill="#f6d1aa"/>
+      <path d="M157 27Q112 79 92 180L23 158L26 56" fill="#dc9780" opacity=".65"/>
+      <path d="M151 40Q125 61 96 183L24 148L21 72" fill="url(#scratch)"/>
+      <path d="M163 31C265 81 334 82 353 123C243 82 161 46 163 31Z" fill="url(#shade)"/>
+      <path d="M144 32Q79 60 52 135L15 123L77 24" fill="url(#shade)"/>
+      <path d="M34 103C44 170 294 233 370 105L372 183L209 225L36 166" fill="url(#shade)"/>
+      <path d="M145 39Q141 131 170 191L189 191L185 165L183 122L150 32" fill="#fff8d8" opacity=".4"/>
+      <g stroke="#99555d" stroke-width=".76" fill="none" opacity=".64">
+        <path d="M41 107Q53 82 137 45M48 130Q65 77 137 45M59 149Q76 80 137 45M87 166Q114 66 143 43M112 177Q123 67 147 42M124 180Q143 70 148 42M212 191Q157 72 152 42M266 191Q176 66 152 42M315 172Q184 55 158 39M356 139Q302 97 163 36"/>
+      </g>
+      <use href="#ridges"/>
+      <use href="#ridges" transform="translate(43 10) scale(.72 .63)"/>
+      <use href="#ridges" transform="translate(77 17) scale(.51 .39)"/>
+      <use href="#ridges" transform="translate(106 23) scale(.31 .22)"/>
+      <use href="#ridges" transform="translate(129 27) scale(.16 .11)"/>
+      <path d="M136 43Q148 23 172 36Q155 27 147 45Q148 37 136 43" fill="#6a4240"/>
+      <path d="M48 83Q94 57 134 45M185 39Q345 78 355 113" stroke="#744746" stroke-width="2" fill="none"/>
+    </g>
+    <use href="#outline" stroke="#ffedcc" stroke-width="2" fill="none"/>
+  </g>
+  <g fill="#ffe8ba">
+    <path d="M269 72L306 38H451" stroke="#0a3053" stroke-width="4" fill="none"/>
+    <path d="M269 72L306 38H451" stroke="#ffe8ba" stroke-width="1.25" fill="none"/>
+    <circle cx="269" cy="72" r="3.6" stroke="#0a3053" stroke-width="2"/>
+    <text x="310" y="30" font-family="Georgia, serif" font-style="italic" font-size="21">Soft-shell clam</text>
+  </g>
+</svg>

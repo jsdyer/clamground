@@ -43,6 +43,58 @@ def check_coasts(page):
     menu.select_option("all")
     assert "Select a point" in result.inner_text() and "°" not in result.inner_text()
 
+    page.locator("#recenter").click()
+    assert menu.input_value() == "digby"
+    assert "Digby coast example" in result.inner_text()
+    assert "Not Suitable" in result.inner_text()
+    page.locator("#overview").click()
+    assert menu.input_value() == "all"
+    assert "°" not in result.inner_text()
+
+
+def check_year_controls(page):
+    q = page.locator
+    q("#region").select_option("Nova Scotia")
+    q("#peer").select_option("New Brunswick")
+    q("#year").select_option("2007")
+    q("#baseline").select_option("2006")
+    assert q("#peer-value").inner_text() == "665,711 kg"
+    q("#swap").click()
+    assert q("#region").input_value() == "New Brunswick"
+    assert q("#peer").input_value() == "Nova Scotia"
+    assert q("#year").input_value() == "2007" and q("#baseline").input_value() == "2006"
+    assert q("#stat-value").inner_text() == "665,711 kg"
+    assert "Withheld" in q("#peer-value").inner_text() and q("#peer-note").is_visible()
+    assert "New Brunswick" in q("#chart-heading").inner_text()
+    q("#later").click()
+    assert q("#peer-value").inner_text() == "589,039 kg"
+    assert "Withheld" in q("#stat-value").inner_text()
+    q("#metric").select_option("price")
+    assert "Withheld" in q("#stat-value").inner_text()
+    assert q("#peer-value").inner_text() == "$1.50/kg"
+    q("#earlier").click()
+    assert q("#year").input_value() == "2007"
+    active = q("#chart [aria-pressed=true]")
+    active.press("ArrowRight")
+    assert q("#year").input_value() == "2008"
+    assert active.evaluate("node => node === document.activeElement")
+    active.press("Home")
+    assert q("#earlier").is_disabled()
+    active.press("End")
+    assert q("#later").is_disabled()
+    # Swap a pair that differs from the defaults, with a money series.
+    q("#peer").select_option("Canada")
+    q("#metric").select_option("cad")
+    q("#swap").click()
+    assert q("#region").input_value() == "Canada"
+    assert q("#peer").input_value() == "New Brunswick"
+    assert q("#metric").input_value() == "cad"
+    with page.expect_download() as single:
+        q("#csv").click()
+    assert single.value.suggested_filename == "clam-landings-canada.csv"
+    csv = Path(single.value.path()).read_text()
+    assert '"Canada",' in csv and '"New Brunswick",' not in csv
+
 
 def main():
     screenshots = ROOT / "browser-checks"
@@ -91,6 +143,7 @@ def main():
                     page.locator("#paired-download").click()
                 comparison = Path(downloaded.value.path()).read_text()
                 assert "withheld" in comparison and "Nova Scotia" in comparison
+                check_year_controls(page)
                 page.locator("#county").select_option("Queens County")
                 assert "468" in page.locator("#districts").inner_text()
                 page.screenshot(path=str(screenshots / "desktop.png"),full_page=True)
@@ -100,7 +153,7 @@ def main():
                 page.screenshot(path=str(screenshots / "mobile.png"))
                 assert not errors, errors
                 browser.close()
-            print("Browser checks passed: source snapshots, map selection, landings, 1931 districts, download and mobile layout")
+            print("Browser checks passed: source snapshots, map selection and reset, paired landings, keyboard navigation, 1931 districts, download and mobile layout")
         finally:
             server.shutdown()
 
