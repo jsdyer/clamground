@@ -51,6 +51,14 @@ class BuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "immediately usable"):
             metadata(self.root)
 
+    def test_check_cannery_value_rows_against_county_totals(self):
+        path = self.root / "web/data/values-1931.json"
+        data = json.loads(path.read_text())
+        data["counties"]["Digby County"][0] = 11
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "Digby County"):
+            build(self.root)
+
     def test_failed_build_keeps_existing_output(self):
         build(self.root)
         existing = (self.root / "dist/index.html").read_bytes()

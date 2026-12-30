@@ -96,6 +96,56 @@ def check_year_controls(page):
     assert '"Canada",' in csv and '"New Brunswick",' not in csv
 
 
+def check_cannery(page, screenshots):
+    q = page.locator
+    home = page.url.split("#")[0]
+    assert q("#cannery").is_hidden()
+    q(".dock-invite").click()
+    choices = q("#cannery-picks button")
+    choices.first.wait_for()
+    assert choices.all_text_contents() == ["Digby", "Halifax", "A tie"]
+    assert "11,373" in q(".dock-chart").inner_text()
+    choices.first.click()
+    assert "2,090" in q("#cannery-result").inner_text()
+    assert "Missed it" in q("#cannery-result").inner_text()
+    page.reload()
+    assert q("#cannery-result").inner_text() == "Halifax reported 2,090 cases to Digby’s 554."
+    q("#cannery-replay").click()
+    choices.first.wait_for()
+    for width, height in [(1280,800), (390,844), (320,568)]:
+        page.set_viewport_size({"width":width, "height":height})
+        # Reserve 44 px for the hub toolbar, absent from the standalone build.
+        assert choices.last.evaluate("el => el.getBoundingClientRect().bottom <= innerHeight - 44")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.screenshot(path=str(screenshots / f"cannery-{width}.png"))
+    choices.nth(1).press("Enter")
+    assert "Correct!" in q("#cannery-result").inner_text()
+    assert q("#cannery-stage").evaluate("el => el.getBoundingClientRect().bottom <= innerHeight - 44")
+    q("#cannery-evidence summary").click()
+    q("#cannery-scans svg").first.wait_for()
+    assert "row 10 · 2,090 cases" in q("#cannery-scans").inner_text()
+    q("#cannery-value").check()
+    assert "row 11 · $9,614" in q("#cannery-scans").inner_text()
+    assert "$6,703" in q("#cannery-result").inner_text()
+    q("#cannery-stage button").nth(1).click()
+    q("#cannery-a").select_option("Annapolis")
+    assert "$10,281" in q(".dock-chart").inner_text()
+    page.reload()
+    assert "$10,281" in q(".dock-chart").inner_text()
+    q("#cannery-b").select_option("Hants")
+    assert "No figure for Hants" in q("#cannery-result").inner_text()
+    q("#cannery-a").select_option("Kings")
+    assert "Both entries are dashes" in q("#cannery-result").inner_text()
+    q("#cannery-next").click()
+    choices.first.wait_for()
+    assert choices.nth(1).inner_text() == "Queens"
+    choices.last.click()
+    assert "554" in q("#cannery-result").inner_text()
+    q(".dock-nav a").first.click()
+    q("#cannery").wait_for(state="hidden")
+    assert page.url == home + "#archive"
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -151,9 +201,10 @@ def main():
                 check_coasts(page)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"))
+                check_cannery(page, screenshots)
                 assert not errors, errors
                 browser.close()
-            print("Browser checks passed: source snapshots, map selection and reset, paired landings, keyboard navigation, 1931 districts, download and mobile layout")
+            print("Browser checks passed: source snapshots, map selection and reset, paired landings, keyboard navigation, 1931 districts and cannery challenge, download and mobile layout")
         finally:
             server.shutdown()
 

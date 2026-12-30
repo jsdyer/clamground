@@ -12,7 +12,9 @@
     "habitat",
     "commercial landings",
     "Atlantic Canada",
-    "British Columbia"
+    "British Columbia",
+    "1931 cannery challenge",
+    "quahogs"
   ],
   "icon": "anchor",
   "url": "/clamground/",
@@ -21,7 +23,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "DFO reports habitat and annual commercial landings. The 1931 fisheries return gives clam barrels and canned cases for ten Nova Scotia counties.",
+    "detail": "DFO reports habitat and annual commercial landings. The 1931 fisheries return gives barrels, canned cases and dollar values for ten Nova Scotia counties.",
     "cadence": "Monthly",
     "probes": [
       {

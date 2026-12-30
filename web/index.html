@@ -1,10 +1,63 @@
 <!doctype html>
 <html lang="en-CA" data-tool="{{TOOL_ID}}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maritime Clam Habitat and Landings · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./style.css"><script defer src="./vendor/leaflet.js"></script><script type="module" src="./app.mjs?v=coast"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maritime Clam Habitat and Landings · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./cannery.css">
+<link rel="modulepreload" href="./cannery-model.mjs">
+<script type="module" src="./cannery.mjs"></script>
+<script defer src="./vendor/leaflet.js"></script><script type="module" src="./app.mjs?v=coast"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <meta name="application-name" content="{{TITLE}}">
 <link rel="canonical" href="https://coolcode.ca/clamground/">
 </head>
 <body>
+<aside id="cannery" hidden aria-labelledby="cannery-title" data-records="{{CANNERY}}">
+  <div class="wrap">
+    <div class="dock-panel">
+      <div class="dock-sky">
+        <p>Clam Grounds · Nova Scotia · 1931</p>
+        <h2 id="cannery-title" tabindex="-1">Which county reported more cases of canned clams?</h2>
+        <div class="dock-art" aria-hidden="true"></div>
+      </div>
+      <div class="dock-board">
+        <div id="cannery-result" role="status" tabindex="-1"></div>
+        <div class="dock-chart" aria-live="polite">
+          <h3 id="cannery-unit"></h3>
+          <div class="dock-line"><span></span><strong></strong><div><i></i></div></div>
+          <div class="dock-line"><span></span><strong></strong><div><i></i></div></div>
+        </div>
+        <div id="cannery-picks" role="group" aria-labelledby="cannery-title">
+          <button type="button">Digby</button><button type="button">Halifax</button><button type="button">A tie</button>
+        </div>
+        <div id="cannery-controls" hidden>
+          <div id="cannery-stage" role="group" aria-label="Compare a column">
+            <button type="button">Landed</button><button type="button">Fresh</button><button type="button">Canned</button>
+          </div>
+          <div class="dock-pair">
+            <label>First county<select id="cannery-a"></select></label>
+            <label>Second county<select id="cannery-b"></select></label>
+          </div>
+          <div class="dock-pair">
+            <label class="dock-dollars"><input type="checkbox" id="cannery-value"> 1931 dollars</label>
+            <button type="button" id="cannery-next">Next pair →</button>
+          </div>
+        </div>
+        <p class="dock-note" id="cannery-note"></p>
+      </div>
+    </div>
+    <div id="cannery-evidence" hidden>
+      <details>
+        <summary>See the original rows on page 84</summary>
+        <p>“Clams and Quahaugs” in <cite>Fisheries Statistics, 1931</cite>, Table I. Each county has a quantity row followed by a dollar row. The highlight follows your selection.</p>
+        <div id="cannery-scans"></div>
+        <a href="./data/fisheries-1931-p84.webp">Full scan</a> · <a href="https://publications.gc.ca/collections/collection_2018/statcan/24-201/CS24-201-1931-eng.pdf#page=87">Original report (PDF, page 87)</a> · <a href="./data/values-1931.json" download>Download values</a>
+      </details>
+      <a href="#cannery=1931&amp;view=play" id="cannery-replay">Play again</a>
+    </div>
+    <nav aria-label="More from Clam Grounds" class="dock-nav">
+      <a href="#archive">District records ↓</a>
+      <a href="#habitat">Habitat map ↓</a>
+      <a href="#landings">Modern landings ↓</a>
+    </nav>
+  </div>
+</aside>
 <header class="folio">
   <div class="wrap mast">
     <div class="title">
@@ -12,7 +65,7 @@
       <h1>Clam Grounds</h1>
     </div>
     <div class="shell" aria-hidden="true"></div>
-    <p class="lead">Explore Fisheries and Oceans Canada’s habitat model for soft-shell clams. Compare commercial clam landings by province and year.</p>
+    <p class="lead">Explore Fisheries and Oceans Canada’s habitat model for soft-shell clams. Compare commercial clam landings by province and year.<br><a class="dock-invite" href="#cannery=1931&amp;view=play">Play the 1931 cannery challenge →</a></p>
   </div>
   <div class="index">
     <div class="wrap top">
@@ -88,5 +141,5 @@
 </section>
 <section id="archive"><div class="heading"><div><h2>The 1931 district returns</h2><p>Follow the original “Clams and Quahaugs” figures across the ten Nova Scotia counties on printed page 84.</p></div><label>Fishing county<select id="county"></select></label></div>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Source row</th><th>1931 fishing district</th><th>Landed (barrels)</th><th>Marketed fresh (barrels)</th><th>Canned (cases)</th></tr></thead><tbody id="districts"></tbody></table></div><p class="note">Dashes preserve the printed entries. Each county total comes from the original return. Barrels, cases and modern kilograms measure different things.</p>
-<a href="https://publications.gc.ca/collections/collection_2018/statcan/24-201/CS24-201-1931-eng.pdf#page=87">Read the full 1931 report ↗</a> · <a href="./data/fisheries-1931-p84.webp">View the scan of page 84</a> · <a href="./data/districts-1931.json" download>Download transcribed data</a></section>
+<a href="https://publications.gc.ca/collections/collection_2018/statcan/24-201/CS24-201-1931-eng.pdf#page=87">Read the full 1931 report ↗</a> · <a href="./data/fisheries-1931-p84.webp">View the scan of page 84</a> · <a href="./data/districts-1931.json" download>Download quantities</a> · <a href="#cannery=1931&amp;view=answer">Compare counties and dollar values</a></section>
 <footer><h2>Sources</h2><a href="https://egisp.dfo-mpo.gc.ca/arcgis/rest/services/open_data_donnees_ouvertes/soft_shelled_clam_habitat_suitability/MapServer">DFO habitat model</a> · <a href="https://www.dfo-mpo.gc.ca/stats/commercial/sea-maritimes-eng.htm">DFO seafisheries landings</a> · <a href="{{SOURCE_URL}}#readme">Tool guide &amp; source</a><p id="retrieved"></p> <a href="https://coolcode.ca/report/?tool=clamground" referrerpolicy="no-referrer">Report an issue</a></footer></main></body></html>

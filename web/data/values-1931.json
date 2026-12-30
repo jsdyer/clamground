@@ -1,0 +1,19 @@
+{
+  "title": "Fish Caught and Marketed, 1931",
+  "reference": "Table I, printed page 84, PDF page 87. Clams and Quahaugs. County values in original dollars.",
+  "source": "https://publications.gc.ca/collections/collection_2018/statcan/24-201/CS24-201-1931-eng.pdf#page=87",
+  "fields": ["row", "landed_dollars", "fresh_dollars", "canned_dollars"],
+  "notes": "The printed value row immediately follows the quantity row in districts-1931.json. Null preserves a printed dash.",
+  "counties": {
+    "Annapolis County": [33, 6819, 10281, null],
+    "Digby County": [31, 22197, 21367, 2911],
+    "Guysborough County": [5, null, null, null],
+    "Halifax County": [11, 3840, 3500, 9614],
+    "Hants County": [13, null, null, null],
+    "Kings County": [35, null, null, null],
+    "Lunenburg County": [17, null, null, null],
+    "Queens County": [19, 1404, 519, 2445],
+    "Shelburne County": [23, 88, 88, null],
+    "Yarmouth County": [27, 472, 472, null]
+  }
+}

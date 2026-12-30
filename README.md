@@ -3,7 +3,7 @@
 [Explore the map and landings](https://coolcode.ca/clamground/). Choose a stretch of the Maritimes coast to explore DFO's soft-shell clam habitat model. Then choose a province, measure and year to compare the weight and value of Canada’s commercial clam landings.
 
 <!-- coolcode:guide -->
-Compare Nova Scotia and New Brunswick over the same years to see where DFO published landings or marked them x for confidentiality. For a local historical view, choose a county in the 1931 returns and check its barrels or canned cases against the linked scan of page 84.
+Compare Nova Scotia and New Brunswick over the same years to see where DFO published landings or marked them x for confidentiality. In the 1931 cannery challenge, guess which county reported more canned cases, switch to landed barrels or dollars, then check the highlighted rows on page 84.
 <!-- /coolcode:guide -->
 
 [Browse annual clam landings by province or region](https://coolcode.ca/clamground/landings/). Each data build publishes the observation history, original source links and a project sitemap from the checked-in edition.
@@ -25,6 +25,14 @@ The DFO seafisheries CSV reports all commercially landed species grouped as **Cl
 The annual release does not disaggregate ports, fleets or clam species. DFO documents that vessel losses reduced offshore harvesting capacity in 2007 and 2008 and that the fleet landed product in Grand Bank, Newfoundland and Labrador. For 2008, the offshore fishing-ground table gives 19,336 tonnes from Banquereau, while the provincial table gives 589,039 kg of all commercial clams landed in Nova Scotia. The difference illustrates how a bank and a landing province describe different parts of the trip. The table alone cannot attribute the Nova Scotia series or its 2015 increase to a particular event. [DFO offshore clam management plan](https://publications.gc.ca/collections/collection_2021/mpo-dfo/Fs104-40-2014-eng.pdf) · [DFO fishing-ground figures, Table 1](https://publications.gc.ca/collections/collection_2013/mpo-dfo/Fs70-5-2011-052-eng.pdf)
 
 Select a second province or published total and a baseline year for a side-by-side history. The end year and measure come from the chart. The table compares endpoint changes and counts years with a usable figure. The annual comparison shows which years were withheld, missing or undefined at zero weight. A zero baseline or missing endpoint leaves the percentage unavailable. Download both series for the exact period with separate weight and value flags.
+
+## The 1931 cannery challenge
+
+[Play the first round](https://coolcode.ca/clamground/#cannery=1931&view=play) or [open the answer](https://coolcode.ca/clamground/#cannery=1931&view=answer). Compare Digby and Halifax, then try another pair. Only counties with printed figures for both landings and canned cases enter the guessing rounds. The comparison includes every county on the page. Swap between landed barrels, barrels used fresh and canned cases. Each bar is scaled to the larger figure in that column. A printed dash has no numeric value. The table gives no conversion factor between cases and barrels.
+
+Check **1931 dollars** for the nominal value of the selected column. **See the original rows** highlights each figure on the scan. The [county dollar values](https://coolcode.ca/clamground/data/values-1931.json) were transcribed from the rows directly under the quantity totals. The offline build joins the two files by county, checks the row numbers, and embeds the totals for a quick start. If replacing the facsimile, verify the row positions in `web/cannery.mjs` against the new scan.
+
+The address preserves the round and comparison to share or bookmark. The game keeps guesses in the browser and omits them from the link.
 
 ## The 1931 fishing districts
 

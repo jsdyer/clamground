@@ -57,6 +57,24 @@ def add_tool_navigation(site):
             path.write_text(updated, encoding="utf-8")
 
 
+def cannery_rows(data):
+    """Embed the small county comparison so the question can open before the map."""
+    amounts = json.loads((data / "districts-1931.json").read_text(encoding="utf-8"))
+    values = json.loads((data / "values-1931.json").read_text(encoding="utf-8"))
+    if amounts["source"] != values["source"] or amounts["counties"].keys() != values["counties"].keys():
+        raise ValueError("Mismatched 1931 county data")
+    records = {}
+    for county, districts in amounts["counties"].items():
+        label, row, *quantity = districts[-1]
+        value_row, *dollars = values["counties"][county]
+        if label != "County total" or value_row != row + 1 or len(quantity) != 3 or len(dollars) != 3:
+            raise ValueError(f"Check the 1931 county totals for {county}")
+        if not all(x is None or (type(x) is int and x >= 0) for x in quantity + dollars):
+            raise ValueError(f"Invalid 1931 figure in {county}")
+        records[county.removesuffix(" County")] = dict(row=row, count=quantity, value=dollars)
+    return escape(json.dumps(records, separators=(",", ":")), quote=True)
+
+
 def build(root=ROOT):
     tool = metadata(root)
     output = root / "dist"
@@ -70,6 +88,7 @@ def build(root=ROOT):
         shutil.copytree(web, stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
+        page = page.replace("{{CANNERY}}", cannery_rows(stage / "data"))
         for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
             placeholder = "{{" + token + "}}"
             if placeholder not in page:
